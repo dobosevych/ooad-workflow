@@ -14,19 +14,30 @@ Two small systems:
 | 3 | `Signature.__iter__`, `Group.__iter__` | **Iterator** (generators) |
 
 Every method you need to write raises `NotImplementedError`, and the tests in `tests/` say exactly
-what is expected. **The lab is done when `pytest` is green locally and in GitHub Actions.**
+what is expected. The questions marked **Think about** are for exam preparation: nothing to submit, but expect
+them at the middle exam.
+
+**The lab is done when `pytest` is green locally and in GitHub Actions.**
 
 ## Getting started
 
 1. Click **Use this template → Create a new repository** (public, your own account).
-2. Run the tests and the demo:
+2. Run the tests. All of them fail at first: that is your to-do list.
 
-```bash
-docker compose run --rm test   # or: python -m venv .venv && pip install -r requirements-dev.txt && pytest
-docker compose run --rm app    # the demo: python -m workflow
-```
+| Command | What it does | Needs |
+|---|---|---|
+| `make test` | create `.venv`, install the dependencies, run the tests locally | Python 3.11+ |
+| `make run` | run the demo locally | Python 3.11+ |
+| `make docker-test` | run the tests in a container | Docker only |
+| `make docker-run` | run the demo in a container | Docker only |
+| `make clean` | remove `.venv`, caches and containers | |
+
+`make help` lists everything. On Windows without `make`, run the commands from the `Makefile`
+by hand (`python -m venv .venv`, `.venv\Scripts\pip install -r requirements-dev.txt`, `pytest`).
 
 ## Part 1. Chain of Responsibility: the ATM
+
+![Chain of Responsibility](docs/chain.png)
 
 The input of the *change-making problem* is a set of denominations and a target amount. An ATM has
 a limited number of notes of each denomination.
@@ -44,11 +55,13 @@ Make the greedy version pass first. Then look at `test_greedy_is_not_enough`: wi
 20s, 60 cannot be made by taking the 50 first, but 20 + 20 + 20 works. Change `plan` so that a tray
 tries fewer of its own notes when the rest of the chain fails.
 
-Questions: what does the chain give us compared with one function with a loop over denominations?
+**Think about** (exam preparation, nothing to submit): what does the chain give us compared with one function with a loop over denominations?
 Where else do you meet chains of handlers (hint: middleware in web frameworks, logging handlers,
 exception handling)?
 
 ## Part 2. Visitor: the Stamping API
+
+![Visitor, Composite, Iterator](docs/visitor.png)
 
 Read the Celery docs on [stamping](https://docs.celeryq.dev/en/latest/userguide/canvas.html#stamping)
 and run the [flask-celery demo](https://github.com/testdrivenio/flask-celery) if you want to see the
@@ -67,7 +80,7 @@ real thing (optional). Then implement a simplified version:
 * `Group.apply()` stamps the whole tree with its own id before running it. A nested group keeps
   the id of the outermost group.
 
-Questions: why is stamping a visitor and not a method `stamp_group_id()` on every class? What do you
+**Think about** (exam preparation, nothing to submit): why is stamping a visitor and not a method `stamp_group_id()` on every class? What do you
 have to change to add a new kind of stamp, and what to add a new kind of task (say `Chain`)? That is
 the trade-off of the Visitor pattern.
 
@@ -76,7 +89,7 @@ the trade-off of the Visitor pattern.
 `for sig in group:` yields every `Signature` in the tree, depth first, whatever the nesting
 (`yield` and `yield from`). A `Signature` yields itself. `len(group)` is the number of direct tasks.
 
-Question: the tree can be walked with a visitor (Part 2) and with an iterator (Part 3). When is
+**Think about** (exam preparation, nothing to submit): the tree can be walked with a visitor (Part 2) and with an iterator (Part 3). When is
 each one the better choice?
 
 ## What to submit
@@ -85,5 +98,4 @@ The link to your repository goes into Moodle together with the Java project (`oo
 The last commit before the deadline is graded:
 
 * all the tests pass in **GitHub Actions** (green check);
-* you did not change the given tests (you may add your own);
-* `ANSWERS.md` with short answers to the questions above.
+* you did not change the given tests (you may add your own).
